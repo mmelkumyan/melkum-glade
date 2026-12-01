@@ -19,15 +19,20 @@ impl Plugin for CameraPlugin {
             })
             .insert_resource(DirectionalLightShadowMap { size: 4096 })
             .add_systems(Startup, setup_camera)
-            .add_systems(PostUpdate, focus_on_target.after(PanOrbitCameraSystemSet));
+            .add_systems(Update, focus_on_hover);
     }
 }
 
-fn focus_on_target(mut cams: Query<(&PanOrbitCamera, &mut DepthOfField)>) {
-    for (orbit, mut dof) in &mut cams {
-        if let Some(radius) = orbit.radius {
-            dof.focal_distance = radius;
-        }
+fn focus_on_hover(
+    window: Single<&Window>,
+    camera: Single<(&Camera, &GlobalTransform, &mut DepthOfField)>,
+    mut ray_cast: MeshRayCast,
+) {
+    let (cam, cam_transform, mut dof) = camera.into_inner();
+    let Some(cursor) = window.cursor_position() else { return };
+    let Ok(ray) = cam.viewport_to_world(cam_transform, cursor) else { return };
+    if let Some((_, hit)) = ray_cast.cast_ray(ray, &MeshRayCastSettings::default()).first() {
+        dof.focal_distance = (hit.point - cam_transform.translation()).dot(*cam_transform.forward());
     }
 }
 
