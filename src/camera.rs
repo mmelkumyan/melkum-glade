@@ -101,12 +101,14 @@ fn setup_camera(mut cmds: Commands, mut mediums: ResMut<Assets<ScatteringMedium>
             mode: DepthOfFieldMode::Bokeh,
             ..default()
         },
+        /*
         DistanceFog {
             color: Color::srgb(0.6, 0.7, 0.8),
             directional_light_color: Color::srgba(1.0, 0.95, 0.8, 0.5),
             directional_light_exponent: 30.0,
-            falloff: FogFalloff::Linear { start: 60.0, end: 500.0 },
+            falloff: FogFalloff::Linear { start: 100.0, end: 400.0 },
         },
+        */
     ));
 
     cmds.spawn((
