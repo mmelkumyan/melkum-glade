@@ -9,7 +9,7 @@ const MIN_WALL_STEP: f32 = 1.;
 const RESAMPLE_STEP: f32 = 1.;
 const MIN_CIRCLE_RADIUS: f32 = 1.0;
 const MAX_CIRCLE_RADIUS: f32 = 30.;
-const CIRCLE_RADIUS_SNAP: f32 = 1.5;
+const CIRCLE_RADIUS_SNAP: f32 = 0.5;
 
 #[derive(Resource, Default)]
 struct ActiveCircle {
