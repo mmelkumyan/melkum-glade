@@ -1,7 +1,7 @@
 
 # Tinier Glade
 
-**By Mark Melkumyan & Bryan Chungus**
+**By Mark Melkumyan & Bryan Chung**
 
 ![x](imgs/title.png)
 
