@@ -1,10 +1,12 @@
 use bevy::prelude::*;
 use bevy_inspector_egui::bevy_egui::input::EguiWantsInput;
 
+use crate::spline::resample;
 use crate::terrain::{Ground, ground_hit};
 use crate::wall::{ActiveWall, NextWallId, Wall, WallSettings};
 
 const MIN_WALL_STEP: f32 = 1.;
+const RESAMPLE_STEP: f32 = 1.;
 
 pub struct InputPlugin;
 
@@ -77,7 +79,12 @@ fn extend_wall(
     mut walls: Query<&mut Wall>,
 ) {
     if mouse.just_released(MouseButton::Left) {
-        // TODO- Resample polyline to simplify?
+        // Resample on release
+        if let Some(entity) = active_wall.id
+            && let Ok(mut wall) = walls.get_mut(entity)
+        {
+            wall.control_points = resample(&wall.control_points, RESAMPLE_STEP);
+        }
         active_wall.id = None;
         return;
     }

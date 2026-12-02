@@ -19,6 +19,44 @@ pub fn build_curve(points: &[Vec3]) -> Option<CubicCurve<Vec3>> {
         .ok()
 }
 
+// Resamples curve
+pub fn resample(points: &[Vec3], step: f32) -> Vec<Vec3> {
+    let Some(&first) = points.first() else {
+        return Vec::new();
+    };
+    
+    let mut out = vec![first];
+
+    // Arc length left until the next  point
+    let mut remaining = step;
+
+    // Step every 2 points in OG list
+    for pair in points.windows(2) {
+        let (mut from, to) = (pair[0], pair[1]);
+
+        // Get dist between points and subtract from remaining 
+        let mut dist = from.distance(to);
+        while dist >= remaining {
+            from = from.lerp(to, remaining / dist);
+            out.push(from);
+            dist -= remaining;
+            remaining = step;
+        }
+        remaining -= dist;
+    }
+    let last = *points.last().unwrap();
+    
+    // Drop last point if too close to prev
+    if out.last().is_some_and(|p| p.distance(last) < step * 0.5) && out.len() > 1 {
+        out.pop();
+    }
+    if out.last() != Some(&last) {
+        out.push(last);
+    }
+
+    out
+}
+
 fn wall_color(id: u32) -> Color {
     let hue = (id as f32 * 0.618304).fract() * 360.; 
     Color::hsl(hue, 0.5, 0.5)
