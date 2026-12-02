@@ -27,7 +27,7 @@ impl Default for WallSettings {
     fn default() -> Self {
         Self {
             wall_height: 4.,
-            column_density: 2,
+            column_density: 1,
             row_height: 0.5,
             thickness: 0.4,
             random_thickness: 0.8,
@@ -65,7 +65,7 @@ impl WallSettings {
     fn ruins() -> Self {
         Self {
             wall_height: 0.5,
-            column_density: 2,
+            column_density: 1,
             row_height: 0.5,
             thickness: 0.5,
             random_thickness: 0.8,
@@ -337,9 +337,10 @@ fn wall_settings_ui(
     mut mode: ResMut<DrawMode>,
 ) -> Result {
     let s = &mut *settings;
-    egui::Window::new("Tinier Glade").show(contexts.ctx_mut()?, |ui| {
+    egui::Window::new("Drawing").show(contexts.ctx_mut()?, |ui| {
+
+        ui.label("Presets");
         ui.horizontal(|ui| {
-            ui.label("Presets");
             if ui.button("Castle").clicked() {
                 *s = WallSettings::default();
             }
@@ -354,26 +355,39 @@ fn wall_settings_ui(
             }
         });
         ui.separator();
-        ui.checkbox(&mut s.world_height_rows, "World Row Height");
+
+        ui.label("General");
         ui.horizontal(|ui| {
             ui.radio_value(&mut *mode, DrawMode::Line, "Line");
             ui.radio_value(&mut *mode, DrawMode::Circle, "Circle");
         });
+        ui.horizontal(|ui| {
+            ui.color_edit_button_srgb(&mut s.brick_color);
+            ui.label("Wall Color");
+        });
+        ui.separator();
+
+        ui.label("Geometry");
         ui.add(egui::Slider::new(&mut s.wall_height, 0.5..=20.0).text("Height"));
         ui.add(egui::Slider::new(&mut s.column_density, 1..=8).text("Column Density"));
         ui.add(egui::Slider::new(&mut s.row_height, 0.1..=20.0).text("Row Height"));
         ui.add(egui::Slider::new(&mut s.thickness, 0.1..=2.0).text("Thickness"));
         ui.add(egui::Slider::new(&mut s.random_thickness, 0.0..=2.0).text("Thickness Variation"));
+        ui.checkbox(&mut s.world_height_rows, "World Row Height");
+        ui.separator();
+        
+        ui.label("Bricks");
         ui.add(egui::Slider::new(&mut s.brick_offset, 0.0..=0.5).text("Brick Offset"));
         ui.add(egui::Slider::new(&mut s.brick_rotation, 0.0..=0.3).text("Brick Rotation"));
         ui.add(egui::Slider::new(&mut s.brick_gap, 0.0..=0.2).text("Brick Gap"));
         ui.add(egui::Slider::new(&mut s.brick_bevel, 0.01..=0.2).text("Brick Bevel"));
+        ui.separator();
+
+        ui.label("Merlons");
         ui.checkbox(&mut s.merlons, "Merlons");
         ui.add(egui::Slider::new(&mut s.merlon_ratio, 1..=6).text("Merlon Ratio"));
-        ui.horizontal(|ui| {
-            ui.color_edit_button_srgb(&mut s.brick_color);
-            ui.label("Wall Color");
-        });
+        ui.separator();
+
     });
     Ok(())
 }
