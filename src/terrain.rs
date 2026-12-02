@@ -109,13 +109,35 @@ fn draw_grid(mut gizmos: Gizmos) {
     );
 }
 
-pub fn ground_hit(ray: Ray3d, ray_cast: &mut MeshRayCast, ground: Entity) -> Option<Vec3> {
-    let filter = &|e: Entity| e == ground;
-    let settings = MeshRayCastSettings::default().with_filter(filter);
-    ray_cast
-        .cast_ray(ray, &settings)
-        .first()
-        .map(|(_, hit)| hit.point)
+const RAY_MARCH_STEP: f32 = 0.5;
+const RAY_MARCH_MAX_DIST: f32 = 600.;
+const RAY_BISECT_ITERS: usize = 8;
+
+impl Terrain {
+    // Ray march against noise function of terrain
+    pub fn ray_hit(&self, ray: Ray3d) -> Option<Vec3> {
+        let half = self.scale / 2.;
+        let above = |t: f32| {
+            let p = ray.get_point(t);
+            p.x.abs() > half || p.z.abs() > half || p.y >= self.height_at(p.x, p.z)
+        };
+
+        let mut lo = 0.;
+        while lo < RAY_MARCH_MAX_DIST {
+            let hi = lo + RAY_MARCH_STEP;
+            if !above(hi) {
+                let (mut a, mut b) = (lo, hi);
+                for _ in 0..RAY_BISECT_ITERS {
+                    let mid = (a + b) / 2.;
+                    if above(mid) { a = mid } else { b = mid }
+                }
+                let p = ray.get_point(b);
+                return Some(Vec3::new(p.x, self.height_at(p.x, p.z), p.z));
+            }
+            lo = hi;
+        }
+        None
+    }
 }
 
 // ===============================
