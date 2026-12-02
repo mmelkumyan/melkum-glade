@@ -108,7 +108,7 @@ fn generate_terrain(
     ));
 }
 
-/fn terrain_seed_ui(
+fn terrain_seed_ui(
     mut contexts: EguiContexts,
     mut terrain: ResMut<Terrain>,
     mut pending: Local<Option<i32>>,
