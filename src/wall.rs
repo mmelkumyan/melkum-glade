@@ -331,10 +331,20 @@ fn build_wall_bricks(
     }
 }
 
+pub fn clear_walls(cmds: &mut Commands, walls: &Query<Entity, With<Wall>>, active: &mut ActiveWall) {
+    for e in walls {
+        cmds.entity(e).despawn();
+    }
+    active.id = None;
+}
+
 fn wall_settings_ui(
     mut contexts: EguiContexts,
     mut settings: ResMut<WallSettings>,
     mut mode: ResMut<DrawMode>,
+    mut cmds: Commands,
+    walls: Query<Entity, With<Wall>>,
+    mut active: ResMut<ActiveWall>,
 ) -> Result {
     let s = &mut *settings;
     egui::Window::new("Drawing").show(contexts.ctx_mut()?, |ui| {
@@ -387,6 +397,11 @@ fn wall_settings_ui(
         ui.checkbox(&mut s.merlons, "Merlons");
         ui.add(egui::Slider::new(&mut s.merlon_ratio, 1..=6).text("Merlon Ratio"));
         ui.separator();
+
+        ui.label("Reset");
+        if ui.button("Clear Walls").clicked() {
+            clear_walls(&mut cmds, &walls, &mut active);
+        }
 
     });
     Ok(())
