@@ -80,7 +80,7 @@ fn setup_camera(mut cmds: Commands, mut mediums: ResMut<Assets<ScatteringMedium>
             button_pan: MouseButton::Middle,
             zoom_lower_limit: 30.0,
             zoom_upper_limit: Some(220.0),
-            pitch_lower_limit: Some(0.25),
+            pitch_lower_limit: Some(0.3),
             ..default()
         },
         Transform::from_xyz(0., 30., 10.).looking_at(Vec3::ZERO, Vec3::Y),
