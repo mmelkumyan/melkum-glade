@@ -7,6 +7,8 @@ use bevy::pbr::{AtmosphereSettings, ScreenSpaceAmbientOcclusion};
 use bevy::post_process::dof::{DepthOfField, DepthOfFieldMode};
 use bevy::prelude::*;
 use bevy_panorbit_camera::*;
+use bevy::pbr::{DistanceFog, FogFalloff};
+
 
 pub struct CameraPlugin;
 
@@ -44,6 +46,12 @@ fn setup_camera(mut cmds: Commands, mut mediums: ResMut<Assets<ScatteringMedium>
             fov: 30f32.to_radians(),
             ..default()
         }),
+        PanOrbitCamera {
+            button_orbit: MouseButton::Right,
+            button_pan: MouseButton::Middle,
+            ..default()
+        },
+        Transform::from_xyz(0., 30., 10.).looking_at(Vec3::ZERO, Vec3::Y),
         AtmosphereSettings::default(),
         AtmosphereEnvironmentMapLight {
             intensity: 1.75,
@@ -61,12 +69,12 @@ fn setup_camera(mut cmds: Commands, mut mediums: ResMut<Assets<ScatteringMedium>
             mode: DepthOfFieldMode::Bokeh,
             ..default()
         },
-        PanOrbitCamera {
-            button_orbit: MouseButton::Right,
-            button_pan: MouseButton::Middle,
-            ..default()
+        DistanceFog {
+            color: Color::srgb(0.6, 0.7, 0.8),
+            directional_light_color: Color::srgba(1.0, 0.95, 0.8, 0.5),
+            directional_light_exponent: 30.0,
+            falloff: FogFalloff::Linear { start: 60.0, end: 500.0 },
         },
-        Transform::from_xyz(0., 5., 10.).looking_at(Vec3::ZERO, Vec3::Y),
     ));
 
     cmds.spawn((
