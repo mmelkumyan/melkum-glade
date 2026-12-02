@@ -52,6 +52,13 @@ pub struct Wall {
     pub settings: WallSettings,
 }
 
+#[derive(Resource, Default, Clone, Copy, PartialEq)]
+pub enum DrawMode {
+    #[default]
+    Line,
+    Circle,
+}
+
 #[derive(Resource, Default)]
 pub struct ActiveWall {
     pub id: Option<Entity>,
@@ -69,6 +76,7 @@ impl Plugin for WallPlugin {
         app.init_resource::<ActiveWall>()
             .init_resource::<NextWallId>()
             .init_resource::<WallSettings>()
+            .init_resource::<DrawMode>()
             .register_type::<Wall>()
             .add_systems(Update, build_wall_bricks)
             .add_systems(EguiPrimaryContextPass, wall_settings_ui);
@@ -267,9 +275,17 @@ fn build_wall_bricks(
     }
 }
 
-fn wall_settings_ui(mut contexts: EguiContexts, mut settings: ResMut<WallSettings>) -> Result {
+fn wall_settings_ui(
+    mut contexts: EguiContexts,
+    mut settings: ResMut<WallSettings>,
+    mut mode: ResMut<DrawMode>,
+) -> Result {
     let s = &mut *settings;
     egui::Window::new("Tinier Glade").show(contexts.ctx_mut()?, |ui| {
+        ui.horizontal(|ui| {
+            ui.radio_value(&mut *mode, DrawMode::Line, "Line");
+            ui.radio_value(&mut *mode, DrawMode::Circle, "Circle");
+        });
         ui.add(egui::Slider::new(&mut s.wall_height, 0.5..=20.0).text("Height"));
         ui.add(egui::Slider::new(&mut s.column_density, 1..=8).text("Column Density"));
         ui.add(egui::Slider::new(&mut s.row_height, 0.1..=2.0).text("Row Height"));

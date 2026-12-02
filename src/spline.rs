@@ -57,6 +57,20 @@ pub fn resample(points: &[Vec3], step: f32) -> Vec<Vec3> {
     out
 }
 
+
+pub fn circle_points(center: Vec3, radius: f32, step: f32) -> Vec<Vec3> {
+    // Get number of points
+    let n = ((std::f32::consts::TAU * radius / step).ceil() as usize).max(8);
+
+    // Sample points around the circle
+    (0..=n)
+        .map(|i| {
+            let a = (i % n) as f32 / n as f32 * std::f32::consts::TAU;
+            center + Vec3::new(a.cos(), 0., a.sin()) * radius
+        })
+        .collect()
+}
+
 fn wall_color(id: u32) -> Color {
     let hue = (id as f32 * 0.618304).fract() * 360.; 
     Color::hsl(hue, 0.5, 0.5)
