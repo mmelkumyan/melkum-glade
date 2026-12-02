@@ -47,7 +47,7 @@ impl Plugin for TerrainPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Terrain>()
             .add_systems(Startup, generate_terrain)
-            .add_systems(EguiPrimaryContextPass, terrain_seed_ui)
+            .add_systems(EguiPrimaryContextPass, terrain_seed_ui.after(crate::camera::lighting_ui))
             //.add_systems(Update, draw_grid)
             .add_plugins(MaterialPlugin::<TerrainMaterial>::default());
     }
@@ -108,7 +108,7 @@ fn generate_terrain(
     ));
 }
 
-/fn terrain_seed_ui(
+fn terrain_seed_ui(
     mut contexts: EguiContexts,
     mut terrain: ResMut<Terrain>,
     mut pending: Local<Option<i32>>,
@@ -134,7 +134,7 @@ fn generate_terrain(
             if ui.button(">").clicked() {
                 apply = Some(current + 1);
             }
-            ui.label("Seed");
+            ui.label("Seed (changing will reset scene!)");
         });
     });
 

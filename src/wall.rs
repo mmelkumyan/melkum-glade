@@ -338,7 +338,7 @@ pub fn clear_walls(cmds: &mut Commands, walls: &Query<Entity, With<Wall>>, activ
     active.id = None;
 }
 
-fn wall_settings_ui(
+pub fn wall_settings_ui(
     mut contexts: EguiContexts,
     mut settings: ResMut<WallSettings>,
     mut mode: ResMut<DrawMode>,

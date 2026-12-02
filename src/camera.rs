@@ -24,12 +24,12 @@ impl Plugin for CameraPlugin {
             .insert_resource(LightingSettings { time_of_day: 0.1 })
             .add_systems(Startup, setup_camera)
             .add_systems(Update, (focus_on_hover, update_sun))
-            .add_systems(EguiPrimaryContextPass, lighting_ui);
+            .add_systems(EguiPrimaryContextPass, lighting_ui.after(crate::wall::wall_settings_ui));
     }
 }
 
 #[derive(Resource)]
-struct LightingSettings {
+pub struct LightingSettings {
     time_of_day: f32,
 }
 
@@ -42,7 +42,7 @@ fn update_sun(settings: Res<LightingSettings>, mut sun: Single<&mut Transform, W
     **sun = Transform::from_translation(toward_sun).looking_at(Vec3::ZERO, Vec3::Y);
 }
 
-fn lighting_ui(mut contexts: EguiContexts, mut settings: ResMut<LightingSettings>) -> Result {
+pub fn lighting_ui(mut contexts: EguiContexts, mut settings: ResMut<LightingSettings>) -> Result {
     egui::Window::new("Lighting").show(contexts.ctx_mut()?, |ui| {
         ui.add(egui::Slider::new(&mut settings.time_of_day, 0.0..=1.0).text("Time"));
     });
