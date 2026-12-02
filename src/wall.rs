@@ -43,6 +43,62 @@ impl Default for WallSettings {
     }
 }
 
+impl WallSettings {
+    fn wooden() -> Self {
+        Self {
+            wall_height: 4.,
+            column_density: 3,
+            row_height: 4.,
+            thickness: 0.2,
+            random_thickness: 0.6,
+            brick_offset: 0.,
+            brick_rotation: 0.3,
+            brick_gap: 0.01,
+            brick_bevel: 0.05,
+            brick_color: [213, 156, 116],
+            merlons: false,
+            merlon_ratio: 2,
+            world_height_rows: false,
+        }
+    }
+
+    fn ruins() -> Self {
+        Self {
+            wall_height: 0.5,
+            column_density: 2,
+            row_height: 0.5,
+            thickness: 0.5,
+            random_thickness: 0.8,
+            brick_offset: 0.5,
+            brick_rotation: 0.3,
+            brick_gap: 0.01,
+            brick_bevel: 0.1,
+            brick_color: [120, 120, 140],
+            merlons: true,
+            merlon_ratio: 3,
+            world_height_rows: true,
+        }
+    }
+
+    fn tiles() -> Self {
+        Self {
+            wall_height: 4.,
+            column_density: 2,
+            row_height: 0.5,
+            thickness: 0.4,
+            random_thickness: 0.8,
+            brick_offset: 0.,
+            brick_rotation: 0.25,
+            brick_gap: 0.02,
+            brick_bevel: 0.05,
+            brick_color: [110, 170, 140],
+            merlons: true,
+            merlon_ratio: 1,
+            world_height_rows: true,
+        }
+    }
+}
+
 #[derive(Component, Reflect)]
 #[reflect(Component)]
 pub struct Wall {
@@ -270,22 +326,38 @@ fn build_wall_bricks(
 fn wall_settings_ui(mut contexts: EguiContexts, mut settings: ResMut<WallSettings>) -> Result {
     let s = &mut *settings;
     egui::Window::new("Tinier Glade").show(contexts.ctx_mut()?, |ui| {
+        ui.horizontal(|ui| {
+            ui.label("Presets");
+            if ui.button("Castle").clicked() {
+                *s = WallSettings::default();
+            }
+            if ui.button("Wooden").clicked() {
+                *s = WallSettings::wooden();
+            }
+            if ui.button("Ruins").clicked() {
+                *s = WallSettings::ruins();
+            }
+            if ui.button("Tiles").clicked() {
+                *s = WallSettings::tiles();
+            }
+        });
+        ui.separator();
+        ui.checkbox(&mut s.world_height_rows, "World Row Height");
         ui.add(egui::Slider::new(&mut s.wall_height, 0.5..=20.0).text("Height"));
         ui.add(egui::Slider::new(&mut s.column_density, 1..=8).text("Column Density"));
-        ui.add(egui::Slider::new(&mut s.row_height, 0.1..=2.0).text("Row Height"));
+        ui.add(egui::Slider::new(&mut s.row_height, 0.1..=20.0).text("Row Height"));
         ui.add(egui::Slider::new(&mut s.thickness, 0.1..=2.0).text("Thickness"));
         ui.add(egui::Slider::new(&mut s.random_thickness, 0.0..=2.0).text("Thickness Variation"));
         ui.add(egui::Slider::new(&mut s.brick_offset, 0.0..=0.5).text("Brick Offset"));
         ui.add(egui::Slider::new(&mut s.brick_rotation, 0.0..=0.3).text("Brick Rotation"));
         ui.add(egui::Slider::new(&mut s.brick_gap, 0.0..=0.2).text("Brick Gap"));
         ui.add(egui::Slider::new(&mut s.brick_bevel, 0.01..=0.2).text("Brick Bevel"));
+        ui.checkbox(&mut s.merlons, "Merlons");
+        ui.add(egui::Slider::new(&mut s.merlon_ratio, 1..=6).text("Merlon Ratio"));
         ui.horizontal(|ui| {
             ui.color_edit_button_srgb(&mut s.brick_color);
             ui.label("Wall Color");
         });
-        ui.checkbox(&mut s.merlons, "Merlons");
-        ui.add(egui::Slider::new(&mut s.merlon_ratio, 1..=6).text("Merlon Ratio"));
-        ui.checkbox(&mut s.world_height_rows, "World Row Height");
     });
     Ok(())
 }
