@@ -275,13 +275,26 @@ fn build_wall_bricks(
     }
 }
 
+pub fn clear_walls(cmds: &mut Commands, walls: &Query<Entity, With<Wall>>, active: &mut ActiveWall) {
+    for e in walls {
+        cmds.entity(e).despawn();
+    }
+    active.id = None;
+}
+
 fn wall_settings_ui(
     mut contexts: EguiContexts,
     mut settings: ResMut<WallSettings>,
     mut mode: ResMut<DrawMode>,
+    mut cmds: Commands,
+    walls: Query<Entity, With<Wall>>,
+    mut active: ResMut<ActiveWall>,
 ) -> Result {
     let s = &mut *settings;
     egui::Window::new("Tinier Glade").show(contexts.ctx_mut()?, |ui| {
+        if ui.button("Reset Walls").clicked() {
+            clear_walls(&mut cmds, &walls, &mut active);
+        }
         ui.horizontal(|ui| {
             ui.radio_value(&mut *mode, DrawMode::Line, "Line");
             ui.radio_value(&mut *mode, DrawMode::Circle, "Circle");
