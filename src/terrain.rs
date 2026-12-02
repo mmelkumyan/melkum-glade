@@ -44,7 +44,7 @@ impl Plugin for TerrainPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Terrain>()
             .add_systems(Startup, generate_terrain)
-            .add_systems(Update, draw_grid)
+            //.add_systems(Update, draw_grid)
             .add_plugins(MaterialPlugin::<TerrainMaterial>::default());
     }
 }

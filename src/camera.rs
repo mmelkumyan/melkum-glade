@@ -6,7 +6,9 @@ use bevy::light::{
 use bevy::pbr::{AtmosphereSettings, ScreenSpaceAmbientOcclusion};
 use bevy::post_process::dof::{DepthOfField, DepthOfFieldMode};
 use bevy::prelude::*;
+use bevy_inspector_egui::bevy_egui::{EguiContexts, EguiPrimaryContextPass, egui};
 use bevy_panorbit_camera::*;
+use std::f32::consts::PI;
 
 pub struct CameraPlugin;
 
@@ -18,9 +20,32 @@ impl Plugin for CameraPlugin {
                 ..default()
             })
             .insert_resource(DirectionalLightShadowMap { size: 4096 })
+            .insert_resource(LightingSettings { time_of_day: 0.1 })
             .add_systems(Startup, setup_camera)
-            .add_systems(Update, focus_on_hover);
+            .add_systems(Update, (focus_on_hover, update_sun))
+            .add_systems(EguiPrimaryContextPass, lighting_ui);
     }
+}
+
+#[derive(Resource)]
+struct LightingSettings {
+    time_of_day: f32,
+}
+
+const LATITUDE: f32 = 40.0;
+
+fn update_sun(settings: Res<LightingSettings>, mut sun: Single<&mut Transform, With<DirectionalLight>>) {
+    let angle = settings.time_of_day * PI;
+    let tilt = LATITUDE.to_radians();
+    let toward_sun = Vec3::new(angle.cos(), angle.sin() * tilt.cos(), angle.sin() * tilt.sin());
+    **sun = Transform::from_translation(toward_sun).looking_at(Vec3::ZERO, Vec3::Y);
+}
+
+fn lighting_ui(mut contexts: EguiContexts, mut settings: ResMut<LightingSettings>) -> Result {
+    egui::Window::new("Lighting").show(contexts.ctx_mut()?, |ui| {
+        ui.add(egui::Slider::new(&mut settings.time_of_day, 0.0..=1.0).text("Time"));
+    });
+    Ok(())
 }
 
 fn focus_on_hover(
@@ -69,6 +94,9 @@ fn setup_camera(mut cmds: Commands, mut mediums: ResMut<Assets<ScatteringMedium>
         PanOrbitCamera {
             button_orbit: MouseButton::Right,
             button_pan: MouseButton::Middle,
+            zoom_lower_limit: 30.0,
+            zoom_upper_limit: Some(220.0),
+            pitch_lower_limit: Some(0.25),
             ..default()
         },
         Transform::from_xyz(0., 5., 10.).looking_at(Vec3::ZERO, Vec3::Y),
@@ -87,10 +115,9 @@ fn setup_camera(mut cmds: Commands, mut mediums: ResMut<Assets<ScatteringMedium>
         },
         CascadeShadowConfigBuilder {
             first_cascade_far_bound: 40.0,
-            maximum_distance: 200.0,
+            maximum_distance: 300.0,
             ..default()
         }
         .build(),
-        Transform::from_xyz(4., 10., 4.).looking_at(Vec3::ZERO, Vec3::Y),
     ));
 }

@@ -35,7 +35,7 @@ impl Default for WallSettings {
             brick_rotation: 0.02,
             brick_gap: 0.02,
             brick_bevel: 0.05,
-            brick_color: [140, 140, 128],
+            brick_color: [160, 140, 120],
             merlons: true,
             merlon_ratio: 2,
             world_height_rows: true,
